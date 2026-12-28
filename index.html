@@ -348,6 +348,7 @@
     .btn.wa { --latar: #0B7A45; --tepi: #065A32; }
     #kaki { margin-top: 26px; text-align: center; font-size: 14px; font-weight: 700; color: var(--muted); }
     #maskot, #btn-maskot { display: none; }
+    #btn-maskot > :is(svg, i) { display: none; }
     .konfeti { position: absolute; bottom: 50px; left: 40px; width: 10px; height: 15px; border-radius: 3px; animation: konfeti 1.5s ease-out forwards; }
     #pesta { position: fixed; left: calc(50% - 45px); bottom: 38%; z-index: 15; pointer-events: none; }
 
@@ -422,6 +423,22 @@
     #maskot[data-gerak="tepuk"] .sayap1 { animation: tepuk1 .2s ease-in-out infinite alternate; }
     #maskot[data-gerak="tepuk"] .sayap2 { animation: tepuk2 .2s ease-in-out infinite alternate; }
     #maskot[data-gerak="semangat"] .badan { animation: angguk .5s ease-in-out infinite alternate; }
+    /* HP: jalur kecil di tepi bawah. Layar yang sangat pendek, seperti HP miring, tetap tanpa maskot. */
+    @media (max-width: 999px) and (min-height: 481px) {
+      body.panggung main { padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
+      html:has(.panggung) { scroll-padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
+      .panggung #maskot.ada { display: block; position: fixed; left: 0; right: 0; bottom: 0; height: calc(66px + env(safe-area-inset-bottom)); z-index: 5; background: #CDEBFF; }
+      #jalur { left: 6px; bottom: calc(4px + env(safe-area-inset-bottom)); width: 50px; height: 55px; animation: jalan-hp 26s linear infinite; }
+      #burung { width: 50px; height: 55px; animation: hadap 26s linear infinite; }
+      #maskot.bicara :is(#jalur, #burung) { animation: none; }
+      #balon { left: 54px; bottom: 2px; width: max-content; max-width: calc(100vw - 114px); padding: 5px 10px; border-radius: 13px 13px 13px 4px; font-size: 12px; line-height: 1.25; }
+      .panggung #btn-maskot { display: grid; place-items: center; position: fixed; right: 4px; bottom: calc(11px + env(safe-area-inset-bottom)); z-index: 6; width: 44px; height: 44px; min-height: 0; margin: 0; padding: 0; border: none; border-radius: 50%; background: none; box-shadow: none; }
+      #btn-maskot span { display: none; }
+      #maskot.ada ~ #btn-maskot i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #FFF; color: var(--ungu-tua); font: 800 14px/1 'Nunito', sans-serif; }
+      #maskot:not(.ada) ~ #btn-maskot { background: #FFF; box-shadow: 0 2px 10px rgba(34,26,69,.3); }
+      #maskot:not(.ada) ~ #btn-maskot svg { display: block; width: 32px; height: 35px; }
+    }
+    @keyframes jalan-hp { 0% { left: 6px; } 49%, 51% { left: calc(100% - 104px); } 100% { left: 6px; } }
     @keyframes jalan { 0% { left: 16px; } 49%, 51% { left: calc(100% - 630px); } 100% { left: 16px; } }
     @keyframes hadap { 0%, 49% { transform: none; } 51%, 99% { transform: scaleX(-1); } 100% { transform: none; } }
     @keyframes ayun { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
@@ -876,7 +893,7 @@
     </svg>
   </div>
 </div>
-<button class="btn garis kecil" id="btn-maskot"></button>
+<button class="btn garis kecil" id="btn-maskot"><span></span><svg viewBox="0 0 100 110" aria-hidden="true"><use href="#g-burung"/></svg><i aria-hidden="true">✕</i></button>
 
 <div id="pesta" aria-hidden="true"></div>
 
@@ -1860,7 +1877,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV`
 </script>
 <script>
   // Hanya dipakai aplikasi Android, yang mengisinya otomatis lewat config.js.
-  const API_URL = window.SIAPTKA_API_URL || 'https://script.google.com/macros/s/AKfycbzWSStgJreFVzt_XDUlb7F5sDV1kdewl-RSM_HotQsP0NSDkgN3wExrqsvLdUCIQb6_uQ/exec';
+  const API_URL = window.SIAPTKA_API_URL || 'https://script.google.com/macros/s/AKfycbyfR5xyMrfzRSMuz1YxmtroaUkr0XOOklzl-oSNtftGv53oalDEyxTuWjPmE0GSaUdM/exec';
 
   const el = id => document.getElementById(id);
   const semua = pilih => Array.from(document.querySelectorAll(pilih));
@@ -1995,6 +2012,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV`
 
   // ---- MASKOT ----
   const layarBesar = window.matchMedia('(min-width: 1000px)');
+  const tanpaGerak = window.matchMedia('(prefers-reduced-motion: reduce)');
   const PESAN_BENAR = 'Hebat! Jawabanmu tepat sekali! 👏';
   const PESAN_SALAH = 'Belum tepat, tidak apa-apa! Yuk cek pembahasannya dan terus latihan, percobaan berikutnya pasti lebih baik! 💪';
   const PESAN_JALAN = [['fokus', 'Fokus ya, baca soalnya pelan-pelan!'], ['semangat', 'Kamu pasti bisa, tetap semangat!']];
@@ -2003,16 +2021,26 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV`
   let terakhirMenyemangati = 0;
 
   function bicara(teks, lama) {
+    const jalur = el('jalur');
+    const kiri = getComputedStyle(jalur).left;
     el('balon').textContent = teks;
     el('balon').classList.add('tampil');
-    jadwalBalon.push(setTimeout(() => el('balon').classList.remove('tampil'), lama));
+    el('maskot').classList.add('bicara');
+    // Di HP maskot berlari ke tepi kiri dulu, supaya balonnya muat di sebelahnya.
+    if (!layarBesar.matches && !tanpaGerak.matches) jalur.animate([{ left: kiri }, { left: '6px' }], { duration: 450, easing: 'ease-out' });
+    jadwalBalon.push(setTimeout(tutupBalon, lama));
+  }
+
+  function tutupBalon() {
+    el('balon').classList.remove('tampil');
+    el('maskot').classList.remove('bicara');
   }
 
   /** gerak: diam, jalan (menyemangati berkala), tepuk (jawaban benar), semangat (jawaban salah). */
   function maskot(gerak, teks) {
     jadwalBalon.forEach(clearTimeout);
     jadwalBalon = [];
-    el('balon').classList.remove('tampil');
+    tutupBalon();
     el('maskot').dataset.gerak = gerak;
     // Balon tetap tampil sampai ucapannya selesai. Kalimat untuk jawaban salah lebih panjang.
     const lama = gerak === 'semangat' ? 9000 : 6000;
@@ -2146,7 +2174,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV`
   }
 
   function konfeti() {
-    // Di HP tidak ada maskot, jadi konfeti muncul dari tengah layar.
+    // Di HP maskotnya kecil di tepi bawah, jadi konfeti muncul dari tengah layar.
     const wadah = layarBesar.matches && el('maskot').classList.contains('ada') ? el('jalur') : el('pesta');
     const warna = ['#6D4AE0', '#F2C14E', '#2FB383', '#F0729A', '#5BB6F0'];
     for (let i = 0; i < 22; i++) {
@@ -2162,7 +2190,9 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV`
 
   function aturMaskot(ada) {
     el('maskot').classList.toggle('ada', ada);
-    el('btn-maskot').textContent = ada ? 'Sembunyikan maskot' : 'Tampilkan maskot';
+    const teks = ada ? 'Sembunyikan maskot' : 'Tampilkan maskot';
+    el('btn-maskot').querySelector('span').textContent = teks;
+    el('btn-maskot').setAttribute('aria-label', teks);
   }
 
   // ---- BERANDA & DATA SISWA ----
